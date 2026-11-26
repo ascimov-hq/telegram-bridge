@@ -968,7 +968,7 @@ func (tc *TelegramClient) updateGhost(ctx context.Context, userID int64, user *t
 	ghost.UpdateInfo(ctx, userInfo)
 
 	if !user.Min && ghost.ID == tc.userID && tc.updateRemoteProfile(ctx, user, ghost) {
-		tc.userLogin.BridgeState.Send(status.BridgeState{StateEvent: status.StateConnected})
+		tc.sendReadyState(nil)
 	}
 
 	return userInfo, nil
@@ -1003,11 +1003,8 @@ func (tc *TelegramClient) onDifferenceStuck(stuck bool, err error) {
 			},
 		})
 	} else if tc.userLogin.BridgeState.GetPrevUnsent().Error == getDifferenceStuck {
-		tc.userLogin.BridgeState.Send(status.BridgeState{
-			StateEvent: status.StateConnected,
-			Info: map[string]any{
-				"update_reason": "getting difference succeeded",
-			},
+		tc.sendReadyState(map[string]any{
+			"update_reason": "getting difference succeeded",
 		})
 	}
 }
@@ -1037,11 +1034,8 @@ func (tc *TelegramClient) onUpdateWrapper(ctx context.Context, e tg.Entities, up
 			}
 		case err := <-doneChan:
 			if bridgeStateUpdated && tc.userLogin.BridgeState.GetPrevUnsent().Error == updateHandlerStuck {
-				tc.userLogin.BridgeState.Send(status.BridgeState{
-					StateEvent: status.StateConnected,
-					Info: map[string]any{
-						"update_reason": "finished processing slow update",
-					},
+				tc.sendReadyState(map[string]any{
+					"update_reason": "finished processing slow update",
 				})
 			}
 			if errors.Is(err, ErrChatInfoUnavailable) {

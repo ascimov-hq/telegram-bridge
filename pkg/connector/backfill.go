@@ -77,11 +77,14 @@ func (tc *TelegramClient) getTakeoutID(ctx context.Context) (takeoutID int64, er
 				Err(err).
 				Int("delay", rpcErr.Argument).
 				Msg("Takeout requested, will wait for retry request or delay")
+			tc.sendTakeoutPending()
 			tc.takeoutAccepted.WaitTimeout(time.Duration(rpcErr.Argument) * time.Second)
 			continue
 		} else if err != nil {
 			return 0, err
 		}
+
+		tc.sendReadyState(nil)
 
 		// Fetch all dialogs using takeout and enqueue them for backfill.
 		go tc.takeoutDialogsOnce.Do(func() {

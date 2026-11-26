@@ -498,7 +498,7 @@ func (tc *TelegramClient) onConnected(self *tg.User) {
 	}
 
 	tc.updateRemoteProfile(ctx, self, ghost)
-	tc.userLogin.BridgeState.Send(status.BridgeState{StateEvent: status.StateConnected})
+	tc.sendReadyState(nil)
 }
 
 func (tc *TelegramClient) onTransfer(ctx context.Context, _ *telegram.Client, fn func(context.Context) error) error {

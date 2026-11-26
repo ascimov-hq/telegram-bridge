@@ -184,6 +184,7 @@ func (tc *TelegramClient) syncChats(ctx context.Context, takeoutID int64, onLogi
 		if err := tc.userLogin.Save(ctx); err != nil {
 			return fmt.Errorf("failed to save user login after successful sync: %w", err)
 		}
+		tc.sendReadyState(nil)
 	}
 	log.Info().Msg("Finished dialog sync")
 	return nil
